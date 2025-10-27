@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_reverb/flutter_reverb.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 class BalanceScreen extends StatefulWidget {
@@ -12,35 +13,26 @@ class BalanceScreen extends StatefulWidget {
 }
 
 class _BalanceScreenState extends State<BalanceScreen> {
-  late WebSocketChannel wsc;
+  late ReverbClient client;
   int amount = 0;
 
   @override
   void initState() {
     super.initState();
     try {
-      final uri = Uri.parse(
-        "ws://127.0.0.1:8080/app/25mqup6ienpxsk7s8cec?protocol=7&client=flutter",
+      client = ReverbClient(
+        host: "ws://127.0.0.1:8080",
+        appKey: "25mqup6ienpxsk7s8cec",
       );
-
-      wsc = WebSocketChannel.connect(uri);
-
-      wsc.stream.listen((message) {
-        final decode = jsonDecode(message);
-
-        // ignore: avoid_print
-        print(decode);
-      });
     } on WebSocketException catch (e) {
-      // ignore: avoid_print
-      print("Error initializing WebSocket: $e");
+      debugPrint("Error initializing WebSocket: $e");
     }
   }
 
   @override
   void dispose() {
+    client.disconnect();
     super.dispose();
-    wsc.sink.close();
   }
 
   @override
