@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:pusher_app/cores/models/transaction.dart';
+import 'package:pusher_app/cores/services/transaction_service.dart';
 
 class TransactionCreateForm extends StatefulWidget {
   const TransactionCreateForm({super.key});
@@ -8,8 +11,23 @@ class TransactionCreateForm extends StatefulWidget {
 }
 
 class _TransactionCreateFormState extends State<TransactionCreateForm> {
-  final types = ['Dépôt', 'Retrait'];
+  final key = GlobalKey<FormState>();
+  final amountController = TextEditingController();
+  final types = ['Depot', 'Retrait'];
   String? selectedType;
+
+  @override
+  void initState() {
+    super.initState();
+    amountController.text = '0';
+    selectedType = types.first;
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    amountController.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +40,12 @@ class _TransactionCreateFormState extends State<TransactionCreateForm> {
             child: Column(
               children: [
                 TextFormField(
+                  controller: amountController,
                   decoration: const InputDecoration(
                     labelText: "Montant",
                     border: OutlineInputBorder(),
                   ),
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 ),
                 SizedBox(height: 12),
                 DropdownButtonFormField(
@@ -41,7 +61,21 @@ class _TransactionCreateFormState extends State<TransactionCreateForm> {
                 ),
                 SizedBox(height: 12),
                 ElevatedButton(
-                  onPressed: () {},
+                  onPressed: () async {
+                    final amount = int.tryParse(amountController.text) ?? 0;
+                    TransactionService.run(
+                      Transaction(
+                        id: 0,
+                        balanceId: 1,
+                        amount: amount,
+                        type: selectedType ?? 'Depot',
+                      ),
+                    );
+                    // TransactionService.test();
+                    amountController.text = '0';
+                    selectedType = types.first;
+                    // Navigator.of(context).pop();
+                  },
                   child: const Text("Créer la transaction"),
                 ),
               ],
